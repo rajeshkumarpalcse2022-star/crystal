@@ -9,6 +9,17 @@ export default function LoginClient({ next }: { next: string | null }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState<string | null>(null);
+
+  async function copyValue(key: string, value: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(key);
+      setTimeout(() => setCopied((c) => (c === key ? null : c)), 1500);
+    } catch {
+      // Clipboard unavailable (e.g. insecure context) — ignore silently.
+    }
+  }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -145,13 +156,40 @@ export default function LoginClient({ next }: { next: string | null }) {
 
           <div className="mt-4 rounded-xl border border-navy-100 bg-navy-50/60 p-4 text-xs leading-relaxed text-navy-700">
             <p className="font-semibold text-navy-900">Demo logins</p>
-            <p className="mt-1">
-              Manager: <span className="font-medium">vikram.shetty@crystal.in</span>
-            </p>
-            <p>
-              Employee: <span className="font-medium">priya.nair@crystal.in</span>
-            </p>
-            <p className="mt-1 text-navy-600">Password for all accounts: demo1234</p>
+            <div className="mt-1 flex items-center justify-between gap-2">
+              <p>
+                Manager: <span className="font-medium">vikram.shetty@crystal.in</span>
+              </p>
+              <button
+                type="button"
+                onClick={() => copyValue("manager", "vikram.shetty@crystal.in")}
+                className="shrink-0 rounded-md border border-navy-200 bg-white px-2 py-0.5 font-medium text-navy-700 transition hover:bg-navy-100"
+              >
+                {copied === "manager" ? "Copied!" : "Copy"}
+              </button>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <p>
+                Employee: <span className="font-medium">priya.nair@crystal.in</span>
+              </p>
+              <button
+                type="button"
+                onClick={() => copyValue("employee", "priya.nair@crystal.in")}
+                className="shrink-0 rounded-md border border-navy-200 bg-white px-2 py-0.5 font-medium text-navy-700 transition hover:bg-navy-100"
+              >
+                {copied === "employee" ? "Copied!" : "Copy"}
+              </button>
+            </div>
+            <div className="mt-1 flex items-center justify-between gap-2">
+              <p className="text-navy-600">Password for all accounts: demo1234</p>
+              <button
+                type="button"
+                onClick={() => copyValue("password", "demo1234")}
+                className="shrink-0 rounded-md border border-navy-200 bg-white px-2 py-0.5 font-medium text-navy-700 transition hover:bg-navy-100"
+              >
+                {copied === "password" ? "Copied!" : "Copy"}
+              </button>
+            </div>
           </div>
         </div>
       </section>
